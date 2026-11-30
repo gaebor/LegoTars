@@ -262,7 +262,7 @@ async def session(args):
     try:
         controller = load_controller(args.controller)
         await hub.connect()
-        await hub.run()
+        await hub.run(slot=args.slot)
         ready = json.loads(await asyncio.wait_for(hub.read_line(), 60))
         if ready != {"ready": "ev3-tars-control-7"}:
             raise RuntimeError("Upload tars_control_brick.py and run it on the EV3")
@@ -339,12 +339,20 @@ async def session(args):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--address")
+    parser.add_argument(
+        "--slot",
+        type=int,
+        default=1,
+        help="zero-based Pybricks program slot to start (default: 1, the second slot)",
+    )
     parser.add_argument("--output", default="results/tars_control")
     parser.add_argument("--control-ms", type=int, default=100, help="PC controller tick period")
     parser.add_argument(
         "--controller", help="Python file defining control(sample) -> {port: duty}"
     )
     args = parser.parse_args()
+    if not 0 <= args.slot <= 127:
+        parser.error("--slot must be from 0 to 127")
     if not 10 <= args.control_ms <= 1000:
         parser.error("--control-ms must be from 10 to 1000")
     try:

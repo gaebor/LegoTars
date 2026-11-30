@@ -233,10 +233,12 @@ class BluetoothHub:
             if status:
                 raise RuntimeError(f"Pybricks command rejected: 0x{status:02x}")
 
-    async def run(self, path=None, wait=False, print_output=False):
+    async def run(self, path=None, wait=False, print_output=False, slot=1):
         if path is not None:
             raise ValueError("Deploy the agent with Pybricks Code")
-        await self.command(b"\x01")
+        if not 0 <= slot <= 127:
+            raise ValueError("Program slot must be from 0 to 127")
+        await self.command(b"\x01" + bytes([slot]))
 
     async def stop_user_program(self):
         await self.command(b"\x00")
