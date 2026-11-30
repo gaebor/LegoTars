@@ -18,7 +18,21 @@ Install Python 3.13 and [uv](https://docs.astral.sh/uv/). From this directory, s
 uv sync
 ```
 
-Upload `tars_control_brick.py` to the EV3 with Pybricks Code and start it. Pair the EV3 with Windows, then run:
+## Bluetooth CLI deployment
+
+`deploy.py` uploads a Pybricks program over Bluetooth Classic (RFCOMM) without starting it. It defaults to hub `GA3BOR` and program `tars_ir_control.py`, and uploads to the slot currently selected on the EV3:
+
+```powershell
+uv run deploy.py
+```
+
+To upload the PC control agent, select the second program slot on the EV3, then run:
+
+```powershell
+uv run deploy.py --program tars_control_brick.py
+```
+
+You can choose a different hub or program with `--hub` and `--program`. The PC controller starts slot 2 automatically when it connects. Pair the EV3 with Windows, then run:
 
 ```powershell
 uv run tars_control_pc.py
